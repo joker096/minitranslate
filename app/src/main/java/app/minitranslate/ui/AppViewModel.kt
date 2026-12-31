@@ -77,6 +77,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val currentId = MutableStateFlow<Long?>(null)
 
     val packages = MutableStateFlow<List<PackageRow>>(emptyList())
+    /** Идёт первичная или повторная загрузка списка пакетов (для пустого состояния на вкладке «Языки»). */
+    val packagesLoading = MutableStateFlow(true)
+    /** Текст ошибки последней загрузки списка пакетов; null — ошибки нет. */
+    val packagesError = MutableStateFlow<String?>(null)
     /** Ход загрузки пакетов: ключ «en-ru» → доля 0..1. */
     val progress = MutableStateFlow<Map<String, Float>>(emptyMap())
     /** Коды языков, для которых есть хотя бы одно направление в каталоге. */
@@ -433,6 +437,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun refreshPackages() {
         viewModelScope.launch {
+            packagesLoading.value = true
+            packagesError.value = null
             try {
                 val rows = Engine.packages(getApplication())
                 packages.value = rows
@@ -444,7 +450,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                status.value = "Не удалось загрузить список пакетов: ${e.message}"
+                val msg = "Не удалось загрузить список пакетов: ${e.message ?: e::class.java.simpleName}"
+                packagesError.value = msg
+                status.value = msg
+            } finally {
+                packagesLoading.value = false
             }
         }
     }

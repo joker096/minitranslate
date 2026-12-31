@@ -63,6 +63,18 @@ internal fun LangPicker(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    if (shown.isEmpty()) {
+                        Text(
+                            if (options.isEmpty()) {
+                                "Пакетов перевода пока нет. Скачайте их во вкладке «Языки»."
+                            } else {
+                                "Ничего не найдено по запросу «${query.trim()}»."
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp),
+                        )
+                    }
                     LazyColumn(Modifier.heightIn(max = 380.dp)) {
                         items(shown) { code ->
                             val isSelected = code == selected

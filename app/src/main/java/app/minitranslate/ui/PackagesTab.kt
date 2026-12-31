@@ -47,6 +47,8 @@ fun PackagesTab(vm: AppViewModel) {
     val voiceInstalled by vm.voiceInstalled.collectAsStateWithLifecycle()
     val voiceProgress by vm.voiceProgress.collectAsStateWithLifecycle()
     val dictProgress by vm.dictProgress.collectAsStateWithLifecycle()
+    val loading by vm.packagesLoading.collectAsStateWithLifecycle()
+    val loadError by vm.packagesError.collectAsStateWithLifecycle()
     val shown = remember(rows, query) {
         val q = query.trim()
         rows
@@ -159,15 +161,40 @@ fun PackagesTab(vm: AppViewModel) {
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "Установлено: ${rows.count { it.installed }} из ${rows.size} · занято ${formatMb(installedBytes)}",
+                        if (rows.isEmpty()) "Пакеты не загружены" else "Установлено: ${rows.count { it.installed }} из ${rows.size} · занято ${formatMb(installedBytes)}",
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(onClick = vm::refreshPackages) { Text("Обновить") }
+                    TextButton(onClick = vm::refreshPackages, enabled = !loading) { Text("Обновить") }
                 }
-                if (rows.isEmpty()) {
-                    Text("Список пакетов загружается…", style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+
+        // Пустые состояния: загрузка, ошибка с повтором, пустой список, пустой поиск.
+        if (rows.isEmpty()) {
+            item(key = "trans-state") {
+                val err = loadError
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    when {
+                        err != null -> {
+                            Text(err, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                            Button(onClick = vm::refreshPackages) { Text("Повторить") }
+                        }
+                        loading -> Text("Загружаем список пакетов…", style = MaterialTheme.typography.bodyMedium)
+                        else -> Text(
+                            "Список пакетов пуст. Попробуйте «Обновить»; если не поможет, переустановите приложение.",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                 }
+            }
+        } else if (shown.isEmpty()) {
+            item(key = "trans-no-match") {
+                Text(
+                    "Ничего не найдено по запросу «${query.trim()}». Ищите по названию языка или коду, например «ru» или «немецкий».",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
 
