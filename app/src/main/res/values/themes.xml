@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 9 (API 28): тема DayNight отсутствует, фон окна светлый до первой отрисовки Compose. -->
+    <style name="Theme.MiniTranslate" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

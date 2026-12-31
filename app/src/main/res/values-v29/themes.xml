@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 10+: фон окна до первой отрисовки Compose следует светлой/тёмной теме системы. Без ActionBar. -->
+    <style name="Theme.MiniTranslate" parent="android:Theme.DeviceDefault.DayNight">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+    </style>
+</resources>
